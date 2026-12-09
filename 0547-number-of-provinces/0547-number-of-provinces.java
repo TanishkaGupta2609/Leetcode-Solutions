@@ -7,7 +7,7 @@ class Solution {
             adj.add(new ArrayList<>());
         }
         for(int i=0;i<n;i++){
-            for(int j=0;j<n;j++){
+            for(int j=i+1;j<n;j++){
                 if(isConnected[i][j]==1){
                      adj.get(i).add(j);
                 adj.get(j).add(i);
@@ -20,16 +20,15 @@ class Solution {
         int cnt=0;
 
         for(int i=0;i<n;i++){
-            for(int j=0;j<n;j++){
-                if(i!=j && !visited[i]){
+                if(!visited[i]){
                     cnt++;
                     dfs(i,adj,visited);
-                }
             }
         }
         return cnt;
     }
     public void dfs(int node,ArrayList<ArrayList<Integer>> adj,boolean[] visited){
+        
         visited[node]=true;
         for(int x:adj.get(node)){
             if(!visited[x]){
