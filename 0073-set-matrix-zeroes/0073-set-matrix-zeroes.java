@@ -4,7 +4,7 @@ class Solution {
         int m=matrix[0].length;
         boolean[] rows=new boolean[n];
         boolean[] cols=new boolean[m];
-        int right=0;
+        
         for(int i=0;i<n;i++){
             for(int j=0;j<m;j++){
                 if(matrix[i][j]==0){
