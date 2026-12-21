@@ -1,70 +1,52 @@
 class Solution {
-    private Boolean[][][] memo;
-    private int n, m;
-    private String s1, s2;
+    private static final int OFFSET = 999;
 
     public boolean possiblyEquals(String s1, String s2) {
-        this.s1 = s1;
-        this.s2 = s2;
-        this.n = s1.length();
-        this.m = s2.length();
-        this.memo = new Boolean[n + 1][m + 1][2001];
-        return dfs(0, 0, 0);
+        boolean[][][] visited = new boolean[s1.length() + 1][s2.length() + 1][2 * OFFSET + 1];
+        return match(s1, s2, 0, 0, 0, visited);
     }
 
-    private boolean dfs(int i, int j, int diff) {
-        if (i == n && j == m) {
-            return diff == 0;
+    private boolean match(String first, String second, int i, int j, int difference,
+            boolean[][][] visited) {
+        if (i == first.length() && j == second.length()) {
+            return difference == 0;
         }
-        int offset = diff + 1000;
-        if (memo[i][j][offset] != null) {
-            return memo[i][j][offset];
+        if (visited[i][j][difference + OFFSET]) {
+            return false;
         }
+        visited[i][j][difference + OFFSET] = true;
 
-        boolean res = false;
-
-        // If s1 is ahead, advance s2
-        if (i < n && j < m && diff == 0) {
-            if (Character.isDigit(s1.charAt(i))) {
-                res = tryDigits(s1, i, j, diff, true);
-            } else if (Character.isDigit(s2.charAt(j))) {
-                res = tryDigits(s2, j, i, diff, false);
-            } else if (s1.charAt(i) == s2.charAt(j)) {
-                res = dfs(i + 1, j + 1, 0);
+        if (difference <= 0 && i < first.length() && digit(first.charAt(i))) {
+            int count = 0;
+            for (int end = i; end < first.length() && digit(first.charAt(end)); end++) {
+                count = 10 * count + first.charAt(end) - '0';
+                if (match(first, second, end + 1, j, difference + count, visited)) {
+                    return true;
+                }
             }
-        } else if (diff > 0 && j < m) {
-            if (Character.isDigit(s2.charAt(j))) {
-                res = tryDigits(s2, j, i, diff, false);
-            } else {
-                res = dfs(i, j + 1, diff - 1);
+        }
+        if (difference >= 0 && j < second.length() && digit(second.charAt(j))) {
+            int count = 0;
+            for (int end = j; end < second.length() && digit(second.charAt(end)); end++) {
+                count = 10 * count + second.charAt(end) - '0';
+                if (match(first, second, i, end + 1, difference - count, visited)) {
+                    return true;
+                }
             }
-        } else if (diff < 0 && i < n) {
-            if (Character.isDigit(s1.charAt(i))) {
-                res = tryDigits(s1, i, j, diff, true);
-            } else {
-                res = dfs(i + 1, j, diff + 1);
-            }
-        } else if (i < n && diff == 0 && Character.isDigit(s1.charAt(i))) {
-            // Handle edge case if j == m
-            res = tryDigits(s1, i, j, diff, true);
-        } else if (j < m && diff == 0 && Character.isDigit(s2.charAt(j))) {
-            // Handle edge case if i == n
-            res = tryDigits(s2, j, i, diff, false);
         }
 
-        return memo[i][j][offset] = res;
+        if (difference < 0 && i < first.length() && !digit(first.charAt(i))) {
+            return match(first, second, i + 1, j, difference + 1, visited);
+        }
+        if (difference > 0 && j < second.length() && !digit(second.charAt(j))) {
+            return match(first, second, i, j + 1, difference - 1, visited);
+        }
+        return difference == 0 && i < first.length() && j < second.length()
+                && !digit(first.charAt(i)) && first.charAt(i) == second.charAt(j)
+                && match(first, second, i + 1, j + 1, 0, visited);
     }
 
-    private boolean tryDigits(String s, int start, int otherIdx, int diff, boolean isS1) {
-        int val = 0;
-        for (int k = start; k < s.length() && Character.isDigit(s.charAt(k)); k++) {
-            val = val * 10 + (s.charAt(k) - '0');
-            if (isS1) {
-                if (dfs(k + 1, otherIdx, diff + val)) return true;
-            } else {
-                if (dfs(otherIdx, k + 1, diff - val)) return true;
-            }
-        }
-        return false;
+    private boolean digit(char value) {
+        return value >= '0' && value <= '9';
     }
 }
