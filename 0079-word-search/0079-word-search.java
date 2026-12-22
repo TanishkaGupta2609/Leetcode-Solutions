@@ -9,18 +9,17 @@ class Solution {
         }
         return false;
     }
-    public boolean dfs(char[][] board,String word,int r,int c,int idx){
+    public boolean dfs(char[][] board,String word,int i,int j,int idx){
         if(idx==word.length())return true;
-        if(r<0 || c<0 || r>=board.length || c>=board[0].length || board[r][c]!=word.charAt(idx)){
-            return false;
-        }
-        char ch=board[r][c];
-        board[r][c]='#';
-        boolean found= dfs(board, word, r + 1, c, idx + 1) ||
-            dfs(board, word, r - 1, c, idx + 1) ||
-            dfs(board, word, r, c + 1, idx + 1) ||
-            dfs(board, word, r, c - 1, idx + 1);
-        board[r][c]=ch;
-        return found;
+        if(i<0 || j<0 || i>=board.length || j>=board[0].length || word.charAt(idx)!=board[i][j])
+        return false;
+        char ch=board[i][j];
+        board[i][j]='#';
+        boolean found=dfs(board,word,i+1,j,idx+1) ||
+        dfs(board,word,i-1,j,idx+1) ||
+        dfs(board,word,i,j+1,idx+1) ||
+        dfs(board,word,i,j-1,idx+1);
+        board[i][j]=ch;
+    return found;
     }
 }
